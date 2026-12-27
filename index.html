@@ -200,7 +200,7 @@ function wsView(w){
  <div class="card"><div class="row" style="margin-bottom:6px"><b style="flex:1">${t('prog')}: ${tdD}/${tdI.length}</b>${odc?`<span class="bd">⚠ ${odc} ${t('nod')}</span>`:''}</div><div class="bar"><i style="width:${tdI.length?tdD*100/tdI.length:0}%"></i></div></div>
  <div class="card"><div class="row"><input id="qa" placeholder="${t('qa')}"><button class="p" data-a="qadd">${t('add')}</button></div>
  <div class="row"><input id="ti" placeholder="${t('title')}"></div>
- <div class="row"><input id="wh" placeholder="${t('who')}" value="${esc(S.name)}"><input id="da" type="date" value="${td}"><label class="mu">${t('time')} <input id="tm" type="time"></label></div>
+ <div class="row"><input id="wh" placeholder="${t('who')}" value="${esc(S.name)}"><input id="da" type="date" value="${cd||td}"><label class="mu">${t('time')} <input id="tm" type="time"></label></div>
  <div class="row"><input id="no" placeholder="${t('note')}"><select id="pp"><option value="1">${t('pri')}: ${t('p1')}</option><option value="2" selected>${t('pri')}: ${t('p2')}</option><option value="3">${t('pri')}: ${t('p3')}</option></select></div>
  <div class="row"><input id="tg" placeholder="${t('tags')}"></div>
  <div class="row"><textarea id="sb" rows="2" placeholder="${t('subs')}" style="flex:1;min-width:120px;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 11px"></textarea></div>
@@ -231,9 +231,9 @@ document.addEventListener('click',e=>{
   let k=($('#ws').value||n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||uid();
   k+='-'+uid().slice(0,6);S.ws[k]={name:n,tasks:[],log:[],ek:uid()+uid()};save();location.hash=k}
  else if(a=='add'){
-  const ti=$('#ti').value.trim();if(!ti)return;if($('#rm').value!='0'&&!$('#tm').value){toast(t('needTime'));return}const who=$('#wh').value.trim();if(who)S.name=who;
-  w.tasks.push({id:uid(),title:ti,who,date:$('#da').value||iso(new Date()),time:$('#tm').value,rep:$('#rp').value,rem:$('#rm').value,done:0,n:0,pr:$('#pp').value,no:$('#no').value.trim(),tg:$('#tg').value.trim(),st:$('#sb').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>({t:s,d:0})),u:Date.now()});
-  w.log.push(`${who||'?'} ${t('added')}: ${ti}`);tab=($('#da').value>addDays(iso(new Date()),span-1))?'all':'agenda';save();render();askNotif()}
+  const ti=$('#ti').value.trim();if(!ti)return;if($('#rm').value!='0'&&!$('#tm').value){toast(t('needTime'));return}const who=$('#wh').value.trim();if(who)S.name=who;const taskDate=$('#da').value||cd||iso(new Date());
+  w.tasks.push({id:uid(),title:ti,who,date:taskDate,time:$('#tm').value,rep:$('#rp').value,rem:$('#rm').value,done:0,n:0,pr:$('#pp').value,no:$('#no').value.trim(),tg:$('#tg').value.trim(),st:$('#sb').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>({t:s,d:0})),u:Date.now()});
+  w.log.push(`${who||'?'} ${t('added')}: ${ti}`);tab=(taskDate>addDays(iso(new Date()),span-1))?'all':'agenda';save();render();askNotif()}
  else if(a=='tog'){const x=w.tasks.find(y=>y.id==b.dataset.i);
   x.u=Date.now();const dd=b.dataset.d;if(x.rep!='0'&&dd){x.dd=x.dd||{};x.dd[dd]=x.dd[dd]?0:1}else x.done=x.done?0:1;
   w.log.push(`${S.name||'?'} ${t('finished')}: ${x.title}`);save();render()}
