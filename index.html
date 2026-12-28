@@ -216,7 +216,7 @@ function legal(first){
  o.innerHTML=`<div class="card"><div class="row">${logo}<h3 style="margin:0">Worklio</h3></div><h4>${t('terms')} · ${t('priv')} · ${t('gdpr')}</h4><p>${t(('lawT'))}</p>${first?`<div class="row">${langSel()}</div><button class="p" data-a="acc" style="width:100%">${t('accept')}</button>`:`<button data-a="close">OK</button>`}</div>`;
  document.body.appendChild(o);
 }
-function shareLink(){return (PUBLIC_URL||location.href.split('#')[0])+'#'+cur}
+function shareLink(){const w=S.ws[cur];return (PUBLIC_URL||location.href.split('#')[0])+'#'+cur+(w&&w.ek?'--'+w.ek:'')}
 document.addEventListener('change',e=>{if(e.target.dataset.a=='lang'){S.lang=e.target.value;save();document.querySelectorAll('.ov').forEach(x=>x.remove());render();if(!S.consent)legal(true)}});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b||b.tagName=='SELECT')return;const a=b.dataset.a,w=S.ws[cur];
