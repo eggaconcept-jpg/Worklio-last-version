@@ -101,7 +101,7 @@ async function doSync(manual,pull,key){
 async function route(){const h=decodeURIComponent(location.hash.slice(1));if(h.indexOf('s-')==0){await imp(h);return}const pp=h.split('--'),sl=pp[0],ek=pp[1]||'';if(sl!==cur){cd='';cm=''}cur=sl;if(ek&&S.ws[sl]){S.ws[sl].ek=ek;S.ws[sl].ro=0;save()}if(sl&&!S.ws[sl]&&SB_URL)await doSync(false,true,ek);if(ek)history.replaceState(null,'','#'+sl);render();if(S.ws[cur])doSync(false)}
 function copyBox(u){const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="card"><p>'+t('cp')+'</p><textarea readonly rows="6" style="width:100%"></textarea><button data-a="close">OK</button></div>';o.querySelector('textarea').value=u;document.body.appendChild(o)}
 function copy(u){(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast(t('copied')+' · '+t('shAll')),()=>copyBox(u))}
-function occ(x,ds){if(x.del||ds<x.date)return false;if(x.rep=='0')return ds==x.date;const a=new Date(x.date+'T12:00'),b=new Date(ds+'T12:00'),n=Math.round((b-a)/864e5);return x.rep=='1'||(x.rep=='2'&&n%7==0)||(x.rep=='3'&&a.getDate()==b.getDate())}
+function occ(x,ds){if(x.del||ds<x.date)return false;if(x.rep=='0')return ds==x.date;const a=new Date(x.date+'T12:00'),b=new Date(ds+'T12:00'),n=Math.round((b-a)/864e5);return x.rep=='1'||(x.rep=='2'&&n%7==0)||(x.rep=='3'&&b.getDate()==Math.min(a.getDate(),new Date(b.getFullYear(),b.getMonth()+1,0).getDate()))}
 function isDone(x,ds){return x.rep=='0'?!!x.done:!!(x.dd&&x.dd[ds])}
 const TP={en:[['Daily routine',[['Check messages','09:00','1'],['Plan the day','09:15','1'],['Review progress','17:00','1']]],['Weekly meeting',[['Prepare agenda','','2'],['Team meeting','10:00','2'],['Send meeting notes','','2']]],['Project kickoff',[['Define goals','','0'],['Assign roles','','0'],['Set deadlines','','0'],['First review','','0']]],['Shopping',[['Milk','','0'],['Bread','','0'],['Fruit','','0']]]],ro:[['Rutină zilnică',[['Verifică mesajele','09:00','1'],['Planifică ziua','09:15','1'],['Revizuiește progresul','17:00','1']]],['Ședință săptămânală',[['Pregătește agenda','','2'],['Ședința echipei','10:00','2'],['Trimite notițele','','2']]],['Început de proiect',[['Definește obiectivele','','0'],['Alocă rolurile','','0'],['Stabilește termenele','','0'],['Prima revizuire','','0']]],['Cumpărături',[['Lapte','','0'],['Pâine','','0'],['Fructe','','0']]]]};
 let lastDel=null;
@@ -173,7 +173,9 @@ function render(){
  document.documentElement.dir=S.lang=='ar'?'rtl':'ltr';document.documentElement.lang=S.lang;
  if(!S.consent)return legal(true);
  const w=S.ws[cur];
+ const F_=['qa','ti','wh','da','tm','no','pp','tg','sb','rp','rm'],dr=window._dk==cur?F_.map(i=>[i,$('#'+i)&&$('#'+i).value]):[];
  $('#app').innerHTML=w?wsView(w):home();
+ dr.forEach(([i,v])=>{const e=$('#'+i);if(e&&v!=null&&i!='da')e.value=v});window._dk=cur;
 }
 function home(){
  const list=Object.entries(S.ws).map(([k,w])=>`<div class="row"><b style="flex:1">${esc(w.name)}</b><span class="mu">#${esc(k)}</span><button data-a="open" data-k="${esc(k)}">${t('open')}</button></div>`).join('');
@@ -231,9 +233,9 @@ document.addEventListener('click',e=>{
   let k=($('#ws').value||n).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,30)||uid();
   k+='-'+uid().slice(0,6);S.ws[k]={name:n,tasks:[],log:[],ek:uid()+uid()};save();location.hash=k}
  else if(a=='add'){
-  const ti=$('#ti').value.trim();if(!ti)return;if($('#rm').value!='0'&&!$('#tm').value){toast(t('needTime'));return}const who=$('#wh').value.trim();if(who)S.name=who;const taskDate=$('#da').value||cd||iso(new Date()),returnToCalendar=tab==='cal';
+  const q=$('#ti').value.trim()?null:parseQ($('#qa').value,$('#da').value||cd||iso(new Date()));if(q){$('#ti').value=q.title;if(q.time)$('#tm').value=q.time;if(q.rep!='0')$('#rp').value=q.rep;if(q.date!=$('#da').value)$('#da').value=q.date}const ti=$('#ti').value.trim();if(!ti){toast(t('title')+'?');return}if($('#rm').value!='0'&&!$('#tm').value){toast(t('needTime'));return}const who=$('#wh').value.trim();if(who)S.name=who;const taskDate=$('#da').value||cd||iso(new Date()),returnToCalendar=tab==='cal';
   w.tasks.push({id:uid(),title:ti,who,date:taskDate,time:$('#tm').value,rep:$('#rp').value,rem:$('#rm').value,done:0,n:0,pr:$('#pp').value,no:$('#no').value.trim(),tg:$('#tg').value.trim(),st:$('#sb').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>({t:s,d:0})),u:Date.now()});
-  w.log.push(`${who||'?'} ${t('added')}: ${ti}`);cd=taskDate;cm=taskDate.slice(0,7);tab=returnToCalendar?'cal':(taskDate>addDays(iso(new Date()),span-1)?'all':'agenda');save();render();askNotif()}
+  w.log.push(`${who||'?'} ${t('added')}: ${ti}`);['qa','ti','no','tg','sb','tm'].forEach(i=>$('#'+i).value='');$('#rp').value='0';$('#rm').value='0';cd=taskDate;cm=taskDate.slice(0,7);tab=returnToCalendar?'cal':(taskDate>addDays(iso(new Date()),span-1)?'all':'agenda');save();render();askNotif()}
  else if(a=='tog'){const x=w.tasks.find(y=>y.id==b.dataset.i);
   x.u=Date.now();const dd=b.dataset.d;if(x.rep!='0'&&dd){x.dd=x.dd||{};x.dd[dd]=x.dd[dd]?0:1}else x.done=x.done?0:1;
   w.log.push(`${S.name||'?'} ${t('finished')}: ${x.title}`);save();render()}
@@ -249,7 +251,7 @@ document.addEventListener('click',e=>{
  else if(a=='edel'){closeOv();delTask(b.dataset.i)}
  else if(a=='undo'){if(lastDel){const x=S.ws[lastDel.k]&&S.ws[lastDel.k].tasks.find(y=>y.id==lastDel.id);if(x){x.del=0;x.u=Date.now();save();render()}lastDel=null}$('#toast').style.display='none'}
  else if(a=='mine'){if(!S.name){toast(t('name')+'?');return}F.who=F.who==S.name?'':S.name;render()}
- else if(a=='qadd'){const q=parseQ($('#qa').value,cd||iso(new Date()));if(!q)return;w.tasks.push({id:uid(),title:q.title,who:q.who||S.name||'',date:q.date,time:q.time,rep:q.rep,rem:q.time?'5':'0',done:0,n:0,pr:q.pr,no:'',tg:q.tg,st:[],u:Date.now()});w.log.push((q.who||S.name||'?')+' '+t('added')+': '+q.title);cd=q.date;cm=q.date.slice(0,7);if(tab!=='cal')tab='agenda';save();render();askNotif()}
+ else if(a=='qadd'){const q=parseQ($('#qa').value,cd||iso(new Date()));if(!q){$('#ti').value.trim()?$('[data-a=add]').click():toast(t('title')+'?');return}if(q.rep=='0')q.rep=$('#rp').value;if(!q.time)q.time=$('#tm').value;const rm=$('#rm').value;if(rm!='0'&&!q.time){toast(t('needTime'));return}['qa','tm'].forEach(i=>$('#'+i).value='');$('#rp').value='0';$('#rm').value='0';w.tasks.push({id:uid(),title:q.title,who:q.who||S.name||'',date:q.date,time:q.time,rep:q.rep,rem:rm!='0'?rm:q.time?'5':'0',done:0,n:0,pr:q.pr,no:'',tg:q.tg,st:[],u:Date.now()});w.log.push((q.who||S.name||'?')+' '+t('added')+': '+q.title);cd=q.date;cm=q.date.slice(0,7);if(tab!=='cal')tab='agenda';save();render();askNotif()}
  else if(a=='kbm'){const x=w.tasks.find(y=>y.id==b.dataset.i),c=x.done?3:+(x.ss||1),n=Math.min(3,Math.max(1,c+ +b.dataset.d));x.ss=String(n);x.done=n==3?1:0;x.u=Date.now();save();render()}
  else if(a=='ics'){doIcs(w)}
  else if(a=='tpl'){tplOv()}
