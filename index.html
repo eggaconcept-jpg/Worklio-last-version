@@ -287,7 +287,7 @@ async function schedAll(){
  const pend=await L.getPending();if(pend.notifications.length)await L.cancel({notifications:pend.notifications});
  const list=[],now=Date.now(),t0=iso(new Date());
  Object.values(S.ws).forEach(w=>w.tasks.forEach(x=>{if(x.del||!x.time||x.rem=='0')return;
-  for(let i=0;i<14;i++){const ds=addDays(t0,i);if(!occ(x,ds)||isDone(x,ds))continue;
+  for(let i=0;i<60;i++){const ds=addDays(t0,i);if(!occ(x,ds)||isDone(x,ds))continue;
    const at=new Date(ds+'T'+x.time).getTime()-(+x.rem)*60000;if(at<=now)continue;
    list.push({id:nid(x.id+ds),title:'Worklio',body:'⏰ '+x.title+(x.who?' – '+x.who:''),channelId:'worklio',schedule:{at:new Date(at),allowWhileIdle:true}})}}));
  list.sort((a,b)=>a.schedule.at-b.schedule.at);
