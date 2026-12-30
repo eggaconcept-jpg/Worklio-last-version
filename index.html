@@ -101,7 +101,7 @@ async function doSync(manual,pull,key){
 async function route(){const h=decodeURIComponent(location.hash.slice(1));if(h.indexOf('s-')==0){await imp(h);return}const pp=h.split('--'),sl=pp[0],ek=pp[1]||'';if(sl!==cur){cd='';cm=''}cur=sl;if(ek&&S.ws[sl]){S.ws[sl].ek=ek;S.ws[sl].ro=0;save()}if(sl&&!S.ws[sl]&&SB_URL)await doSync(false,true,ek);if(ek)history.replaceState(null,'','#'+sl);render();if(S.ws[cur])doSync(false)}
 function copyBox(u){const o=document.createElement('div');o.className='ov';o.innerHTML='<div class="card"><p>'+t('cp')+'</p><textarea readonly rows="6" style="width:100%"></textarea><button data-a="close">OK</button></div>';o.querySelector('textarea').value=u;document.body.appendChild(o)}
 function copy(u){(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast(t('copied')+' · '+t('shAll')),()=>copyBox(u))}
-function occ(x,ds){if(x.del||ds<x.date)return false;if(x.rep=='0')return ds==x.date;const a=new Date(x.date+'T12:00'),b=new Date(ds+'T12:00'),n=Math.round((b-a)/864e5);return x.rep=='1'||(x.rep=='2'&&n%7==0)||(x.rep=='3'&&a.getDate()==b.getDate())}
+function occ(x,ds){if(x.del||!x.date||ds<x.date)return false;if(x.rep=='0')return ds===x.date;const [ay,am,ad]=x.date.split('-').map(Number),[by,bm,bd]=ds.split('-').map(Number);if(!ay||!am||!ad||!by||!bm||!bd)return false;const a=Date.UTC(ay,am-1,ad),b=Date.UTC(by,bm-1,bd),n=Math.round((b-a)/86400000);if(n<0)return false;if(x.rep=='1')return true;if(x.rep=='2')return n%7===0;if(x.rep=='3'){const last=new Date(Date.UTC(by,bm,0)).getUTCDate();return bd===Math.min(ad,last)}return false}
 function isDone(x,ds){return x.rep=='0'?!!x.done:!!(x.dd&&x.dd[ds])}
 const TP={en:[['Daily routine',[['Check messages','09:00','1'],['Plan the day','09:15','1'],['Review progress','17:00','1']]],['Weekly meeting',[['Prepare agenda','','2'],['Team meeting','10:00','2'],['Send meeting notes','','2']]],['Project kickoff',[['Define goals','','0'],['Assign roles','','0'],['Set deadlines','','0'],['First review','','0']]],['Shopping',[['Milk','','0'],['Bread','','0'],['Fruit','','0']]]],ro:[['Rutină zilnică',[['Verifică mesajele','09:00','1'],['Planifică ziua','09:15','1'],['Revizuiește progresul','17:00','1']]],['Ședință săptămânală',[['Pregătește agenda','','2'],['Ședința echipei','10:00','2'],['Trimite notițele','','2']]],['Început de proiect',[['Definește obiectivele','','0'],['Alocă rolurile','','0'],['Stabilește termenele','','0'],['Prima revizuire','','0']]],['Cumpărături',[['Lapte','','0'],['Pâine','','0'],['Fructe','','0']]]]};
 let lastDel=null;
@@ -188,7 +188,7 @@ function home(){
 }
 function wsView(w){
  const td=iso(new Date()),we=addDays(td,7);
- let ts=w.tasks.filter(x=>!x.del&&pass(x)&&(tab=='done'?x.done:!x.done&&(tab=='all'||(tab=='today'?x.date<=td:x.date<=we))));
+ let ts=w.tasks.filter(x=>{if(x.del||!pass(x))return false;if(tab=='done')return x.rep=='0'?!!x.done:Object.values(x.dd||{}).some(Boolean);if(tab=='all')return x.rep=='0'?!x.done:true;if(tab=='today')return occ(x,td)&&!isDone(x,td);if(tab=='week'){for(let i=0;i<=7;i++){const ds=addDays(td,i);if(occ(x,ds)&&!isDone(x,ds))return true}return false}return true});
  const hid=w.tasks.filter(x=>!x.del&&pass(x)).length-ts.length;
  const tgs=[...new Set(w.tasks.filter(x=>!x.del).flatMap(x=>(x.tg||'').split(',').map(s=>s.trim()).filter(Boolean)))];
  const tdI=w.tasks.filter(x=>occ(x,td)),tdD=tdI.filter(x=>isDone(x,td)).length;let odc=0;w.tasks.forEach(x=>{if(x.del)return;if(x.rep=='0'){if(isOd(x,x.date))odc++}else if(occ(x,td)&&isOd(x,td))odc++});
